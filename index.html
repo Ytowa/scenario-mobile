@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scenario Mobile</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Modern Typography & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="toolbar">
+        <button id="menu-btn" class="icon-btn"><i class="ph ph-list"></i></button>
+        <input type="text" class="current-file-input" id="file-name-display" value="scenario.md" placeholder="ファイル名">
+        <div class="header-actions">
+            <button id="load-btn" class="icon-btn"><i class="ph ph-folder-open"></i></button>
+            <button id="save-btn" class="icon-btn primary-icon"><i class="ph ph-floppy-disk"></i></button>
+            <input type="file" id="file-input" style="display: none;" accept=".md,.txt">
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Off-canvas Left: Scene Navigator -->
+        <aside id="scene-nav" class="drawer drawer-left">
+            <div class="drawer-header">
+                <i class="ph ph-list-bullets"></i> シーン一覧
+                <button class="close-drawer"><i class="ph ph-x"></i></button>
+            </div>
+            <ul id="scene-list" class="scene-list"></ul>
+        </aside>
+
+        <!-- Off-canvas Right: Character & Replace (Tools) -->
+        <aside id="tools-panel" class="drawer drawer-right">
+            <div class="drawer-header">
+                <i class="ph ph-wrench"></i> ツール
+                <button class="close-drawer"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="drawer-content">
+                <div class="sidebar-section">
+                    <div class="section-title">登場人物 (自動検出)</div>
+                    <div id="char-chips" class="char-chips"></div>
+                </div>
+                <div class="sidebar-section">
+                    <div class="section-title">一括置換</div>
+                    <div class="replace-form">
+                        <input type="text" id="replace-target" placeholder="検索" autocomplete="off">
+                        <input type="text" id="replace-new" placeholder="新しい名前" autocomplete="off">
+                        <button id="find-btn" class="btn btn-secondary">検索＆プレビュー</button>
+                    </div>
+                    <div id="preview-list" class="preview-list" style="max-height: 150px; overflow-y: auto; margin-top: 8px;"></div>
+                    <button id="execute-replace-btn" class="btn btn-primary" disabled style="width:100%; margin-top:8px;">置換実行</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="editor-layout">
+            <div id="gutter" class="gutter"></div>
+            <div class="editor-wrapper">
+                <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+                <textarea id="editor" spellcheck="false" placeholder="シナリオを入力..."></textarea>
+            </div>
+        </main>
+    </div>
+
+    <!-- Status overlay (floating) -->
+    <div class="status-overlay">
+        <span id="stat-sheets">0.00</span> 枚 (<span id="stat-lines">0</span> 行)
+    </div>
+
+    <footer class="bottom-bar">
+        <button id="fmt-h-btn" class="btn-tool"><i class="ph ph-text-h"></i> 柱(〇)</button>
+        <button id="fmt-a-btn" class="btn-tool"><i class="ph ph-text-indent"></i> ト書き</button>
+        <button id="tools-btn" class="btn-tool"><i class="ph ph-users"></i> ツール</button>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(err => {
+            console.log('SW registration failed: ', err);
+          });
+        });
+      }
+    </script>
+</body>
+</html>
